@@ -93,10 +93,10 @@ func TestGroupsWorkspace(t *testing.T) {
 			want:      "myws",
 		},
 		{
-			// The 1.0 groups API answers 400/405 for a mixed-case slug.
+			// The 1.0 groups API answers 400 to reads with a mixed-case slug.
 			name:      "mixed-case slug lowercased without a request",
-			workspace: "BigDutch15",
-			want:      "bigdutch15",
+			workspace: "MyWorkspace",
+			want:      "myworkspace",
 		},
 		{
 			name:      "slug with dash and underscore",

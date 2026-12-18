@@ -1,3 +1,9 @@
+## Unreleased
+
+### Notes
+
+* Synced with upstream [DrFaust92/terraform-provider-bitbucket](https://github.com/DrFaust92/terraform-provider-bitbucket) `master` at `36e694b`: dependency updates, including `golang.org/x/net` v0.65.0, which contains a security fix ([#290](https://github.com/DrFaust92/terraform-provider-bitbucket/pull/290), [#287](https://github.com/DrFaust92/terraform-provider-bitbucket/pull/287)) and `golang.org/x/crypto` v0.62.0 ([#286](https://github.com/DrFaust92/terraform-provider-bitbucket/pull/286)), and GitHub Actions updates. Upstream's workspace slug lowercasing fix is the same change as this fork's in 2.58.0
+
 ## 2.58.0 (November 30, 2026)
 
 ### Notes
