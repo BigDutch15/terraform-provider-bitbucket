@@ -138,7 +138,7 @@ This provider is a fork of [DrFaust92/terraform-provider-bitbucket](https://gith
 
 5. Add a note under `## Unreleased` in `CHANGELOG.md` naming the upstream commit you synced to and the notable changes. Leave the `2.55.0 (DrFaust92/bitbucket)` section as it is: if the merge adds upstream's own changelog lines there, keep this fork's version of that section.
 
-6. Run `go mod tidy -diff`, `make test` and `golangci-lint run ./...`, then open a pull request against `main`.
+6. Run `go mod tidy -diff`, `make test` and `golangci-lint run ./...`, then open a pull request against `main`. Merge it with **Create a merge commit**, not squash or rebase: those drop the link to upstream's commits, and the next sync would hit the same conflicts again.
 
 7. To release, rename `## Unreleased` to `## <version> (<date>)` in a `chore: release v<version>` pull request, merge it, and push the tag `v<version>`. The release workflow fails if `CHANGELOG.md` has no section for that version.
 
