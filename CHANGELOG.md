@@ -1,4 +1,4 @@
-## Unreleased
+## 2.59.0 (December 18, 2026)
 
 ### Notes
 
