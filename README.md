@@ -131,6 +131,7 @@ This provider is a fork of [DrFaust92/terraform-provider-bitbucket](https://gith
    - **The same fix on both sides** (this fork sent it upstream, or upstream made it independently): take upstream's version, so the conflict doesn't come back on the next sync.
    - **This fork's own features and fixes:** keep them. If upstream rewrote the same code, take upstream's code and re-apply the fork's change on top, with a test that fails without it.
    - **This fork's own files** (`CHANGELOG.md`, `.github/workflows/release.yml`, this section of the README): keep this fork's version, then copy over any upstream change that still applies, such as an action version bump.
+   - **`renovate.json`:** this fork doesn't run Renovate and has deleted the file. If upstream changes it, keep it deleted with `git rm renovate.json`.
    - **`go.mod` and `go.sum`:** take the higher version of each module, then run `go mod tidy`.
 
    Run `make test` before you commit the merge, so a fork fix that the merge dropped shows up as a failing test.
