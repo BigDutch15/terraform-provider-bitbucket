@@ -1,3 +1,9 @@
+## Unreleased
+
+### Bug fixes
+
+* `bitbucket_branch_restriction`: `value = 0` is now only sent for `require_commits_behind`. Since 2.56.0 it was sent for every kind, and Bitbucket rejects it with HTTP 400 "value out of range: 0" for kinds without a value, such as `push`, for example when a module sets `value = 0` by default ([DrFaust92/terraform-provider-bitbucket#281](https://github.com/DrFaust92/terraform-provider-bitbucket/pull/281))
+
 ## 2.59.0 (December 18, 2026)
 
 ### Notes
