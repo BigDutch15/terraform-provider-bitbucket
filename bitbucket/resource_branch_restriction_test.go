@@ -1438,7 +1438,7 @@ func TestAccBitbucketBranchRestriction_valueZero(t *testing.T) {
 		CheckDestroy:      testAccCheckBitbucketBranchRestrictionDestroy,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccBitbucketBranchRestrictionValueConfig(testUser, rName, 0),
+				Config: testAccBitbucketBranchRestrictionValueConfig(testUser, rName, "require_commits_behind", 0),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckBitbucketBranchRestrictionExists(resourceName),
 					resource.TestCheckResourceAttr(resourceName, "kind", "require_commits_behind"),
@@ -1446,12 +1446,43 @@ func TestAccBitbucketBranchRestriction_valueZero(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccBitbucketBranchRestrictionValueConfig(testUser, rName, 2),
+				Config: testAccBitbucketBranchRestrictionValueConfig(testUser, rName, "require_commits_behind", 2),
 				Check:  resource.TestCheckResourceAttr(resourceName, "value", "2"),
 			},
 			{
-				Config: testAccBitbucketBranchRestrictionValueConfig(testUser, rName, 0),
+				Config: testAccBitbucketBranchRestrictionValueConfig(testUser, rName, "require_commits_behind", 0),
 				Check:  resource.TestCheckResourceAttr(resourceName, "value", "0"),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateIdFunc: testAccCheckBitbucketBranchRestrictionImportStateIdFunc(resourceName),
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// TestAccBitbucketBranchRestriction_valueZeroUnusedKind checks that a kind
+// with no value, such as `push`, still applies when `value = 0` is set
+// explicitly (for example by a module default), now that 0 is sent.
+func TestAccBitbucketBranchRestriction_valueZeroUnusedKind(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-test")
+	testUser := os.Getenv("BITBUCKET_TEAM")
+	resourceName := "bitbucket_branch_restriction.test"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:          func() { testAccPreCheck(t) },
+		ProviderFactories: testAccProviderFactories,
+		CheckDestroy:      testAccCheckBitbucketBranchRestrictionDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccBitbucketBranchRestrictionValueConfig(testUser, rName, "push", 0),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckBitbucketBranchRestrictionExists(resourceName),
+					resource.TestCheckResourceAttr(resourceName, "kind", "push"),
+					resource.TestCheckResourceAttr(resourceName, "value", "0"),
+				),
 			},
 			{
 				ResourceName:      resourceName,
@@ -1469,11 +1500,18 @@ func TestAccBitbucketBranchRestriction_valueZero(t *testing.T) {
 func TestBranchRestrictionValue(t *testing.T) {
 	cases := []struct {
 		name      string
+		kind      string
 		value     string
 		rawConfig cty.Value
 		wantValue *int32
 		wantJSON  string
 	}{
+		{
+			name:      "explicit zero on a kind without a value",
+			kind:      "push",
+			value:     "0",
+			rawConfig: cty.ObjectVal(map[string]cty.Value{"value": cty.NumberIntVal(0)}),
+		},
 		{
 			name:      "non-zero value",
 			value:     "2",
@@ -1507,6 +1545,9 @@ func TestBranchRestrictionValue(t *testing.T) {
 				"kind":              "require_commits_behind",
 				"pattern":           "main",
 				"branch_match_kind": "glob",
+			}
+			if tc.kind != "" {
+				attrs["kind"] = tc.kind
 			}
 			if tc.value != "" {
 				attrs["value"] = tc.value
@@ -1632,7 +1673,7 @@ func int32Ptr(v int32) *int32 {
 	return &v
 }
 
-func testAccBitbucketBranchRestrictionValueConfig(testUser, rName string, value int) string {
+func testAccBitbucketBranchRestrictionValueConfig(testUser, rName, kind string, value int) string {
 	return fmt.Sprintf(`
 resource "bitbucket_repository" "test" {
   owner = %[1]q
@@ -1641,9 +1682,9 @@ resource "bitbucket_repository" "test" {
 resource "bitbucket_branch_restriction" "test" {
   owner      = %[1]q
   repository = bitbucket_repository.test.name
-  kind       = "require_commits_behind"
+  kind       = %[3]q
   pattern    = "main"
-  value      = %[3]d
+  value      = %[4]d
 }
-`, testUser, rName, value)
+`, testUser, rName, kind, value)
 }
